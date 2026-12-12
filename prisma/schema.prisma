@@ -67,12 +67,29 @@ model Service {
   markupPercent         Decimal?              @db.Decimal(8, 2)
   providerRate          Decimal?              @db.Decimal(12, 4)
   averageTime           String?
+  apiProviderId         Int?
   orders                Order[]
+  apiProvider           ApiProvider? @relation("ApiProviderServices", fields: [apiProviderId], references: [id])
   userServiceDiscounts  UserServiceDiscount[]
 
   @@index([providerName])
   @@index([providerId])
+  @@index([apiProviderId])
   @@index([autoSync])
+}
+
+model ApiProvider {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  apiUrl    String
+  apiKey    String
+  type      String    @default("SMM")
+  markup    Decimal   @default(25) @db.Decimal(8, 2)
+  enabled   Boolean   @default(true)
+  autoSync  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+  services  Service[] @relation("ApiProviderServices")
 }
 
 model UserServiceDiscount {
