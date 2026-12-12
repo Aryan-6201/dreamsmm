@@ -1,5 +1,5 @@
 /* =========================================================
-   DREAMSMM â€” PREMIUM SUPPORT TICKETS
+   DREAMSMM - PREMIUM SUPPORT TICKETS
    Light luxury / aqua support workspace
 ========================================================= */
 
@@ -27,10 +27,10 @@ const filters: Array<[TicketFilter, string]> = [
 ];
 
 const topics = [
-  ["â—ˆ", "Order issue", "Delayed, stuck or incorrect order", "Order issue"],
-  ["â‚¹", "Payment help", "Deposit, payment or balance question", "Payment help"],
-  ["âœ¦", "Service question", "Need help with a service", "Service question"],
-  ["â—Ž", "Account support", "Something about your account", "Account support"],
+  ["O", "Order issue", "Delayed, stuck or incorrect order", "Order issue"],
+  ["$", "Payment help", "Deposit, payment or balance question", "Payment help"],
+  ["*", "Service question", "Need help with a service", "Service question"],
+  ["O", "Account support", "Something about your account", "Account support"],
 ];
 
 export default function TicketsPage() {
@@ -150,7 +150,7 @@ export default function TicketsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8fc] text-slate-900">
+    <main className="min-h-screen bg-[#f5fafa] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
       <Sidebar />
 
       <div className="min-h-screen lg:ml-[250px]">
@@ -158,7 +158,7 @@ export default function TicketsPage() {
 
           {/* HERO */}
 
-          <section className="relative overflow-hidden rounded-[34px] border border-teal-100 bg-gradient-to-br from-white via-teal-50 to-cyan-50 p-5 shadow-[0_24px_80px_rgba(79,70,229,0.12)] sm:p-8 lg:p-10">
+          <section className="relative overflow-hidden rounded-[34px] border border-teal-100 bg-gradient-to-br from-white via-teal-50 to-cyan-50 p-5 shadow-[0_24px_80px_rgba(13,148,136,0.12)] sm:p-8 lg:p-10">
             <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-teal-300/30 blur-xl" />
             <div className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-cyan-300/20 blur-xl" />
 
@@ -190,17 +190,17 @@ export default function TicketsPage() {
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <TrustPill icon="âœ“" text="Secure support" />
-                  <TrustPill icon="â†—" text="Ticket tracking" />
-                  <TrustPill icon="â—Ž" text="Organized history" />
+                  <TrustPill icon="OK" text="Secure support" />
+                  <TrustPill icon=">" text="Ticket tracking" />
+                  <TrustPill icon="O" text="Organized history" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
-                <Stat label="Total" value={String(stats.total)} icon="â—Ž" />
+                <Stat label="Total" value={String(stats.total)} icon="O" />
                 <Stat label="Open" value={String(stats.open)} icon="!" />
-                <Stat label="Active" value={String(stats.active)} icon="â†»" />
-                <Stat label="Closed" value={String(stats.closed)} icon="âœ“" />
+                <Stat label="Active" value={String(stats.active)} icon="~" />
+                <Stat label="Closed" value={String(stats.closed)} icon="OK" />
               </div>
             </div>
           </section>
@@ -223,14 +223,14 @@ export default function TicketsPage() {
                   key={title}
                   type="button"
                   onClick={() => chooseTopic(subjectValue)}
-                  className="group rounded-[22px] border border-slate-200 bg-white p-4 text-left shadow-[0_8px_30px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_16px_40px_rgba(99,102,241,0.12)]"
+                  className="group rounded-[22px] border border-slate-200 bg-white p-4 text-left shadow-[0_8px_30px_rgba(15,23,42,0.04)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-[0_16px_40px_rgba(13,148,136,0.12)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-sm font-black text-teal-600 ring-1 ring-teal-100 group-hover:bg-teal-100">
                       {icon}
                     </div>
-                    <span className="text-lg font-black text-slate-300 transition group-hover:translate-x-1 group-hover:text-teal-500">
-                      â†’
+                    <span className="text-lg font-black text-slate-300 transition-all duration-200 ease-out group-hover:translate-x-1 group-hover:text-teal-500">
+                      &gt;
                     </span>
                   </div>
 
@@ -292,7 +292,7 @@ export default function TicketsPage() {
                     maxLength={120}
                     placeholder="e.g. Order #1024 is not progressing"
                     required
-                    className="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-300 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                    className="h-13 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-semibold text-slate-800 outline-none transition-all duration-200 ease-out placeholder:text-slate-400 focus:border-teal-300 focus:bg-white focus:ring-4 focus:ring-teal-100"
                   />
                 </div>
 
@@ -313,7 +313,7 @@ export default function TicketsPage() {
                     rows={8}
                     placeholder="Explain the issue with as much detail as possible..."
                     required
-                    className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-300 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                    className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium leading-6 text-slate-800 outline-none transition-all duration-200 ease-out placeholder:text-slate-400 focus:border-teal-300 focus:bg-white focus:ring-4 focus:ring-teal-100"
                   />
                 </div>
 
@@ -345,12 +345,12 @@ export default function TicketsPage() {
                 <button
                   type="submit"
                   disabled={submitting || !subject.trim() || !message.trim()}
-                  className="group relative flex h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-teal-500 via-cyan-500 to-cyan-600 text-xs font-black text-white shadow-[0_14px_32px_rgba(99,102,241,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(99,102,241,0.30)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="group relative flex h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-teal-500 via-cyan-500 to-cyan-600 text-xs font-black text-white shadow-[0_14px_32px_rgba(13,148,136,0.22)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(13,148,136,0.28)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>
                     {submitting ? "Creating ticket..." : "Create Support Ticket"}
                   </span>
-                  {!submitting && <span>â†’</span>}
+                  {!submitting && <span>&gt;</span>}
                 </button>
               </form>
             </section>
@@ -376,7 +376,7 @@ export default function TicketsPage() {
                     type="button"
                     onClick={loadTickets}
                     disabled={loading}
-                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[9px] font-black text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700 disabled:opacity-40"
+                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[9px] font-black text-slate-500 shadow-sm transition-all duration-200 ease-out hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700 disabled:opacity-40"
                   >
                     {loading ? "Refreshing..." : "Refresh"}
                   </button>
@@ -385,7 +385,7 @@ export default function TicketsPage() {
                 <div className="mt-4 flex flex-col gap-2">
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">
-                      âŒ•
+                      S
                     </span>
                     <input
                       value={search}
@@ -401,7 +401,7 @@ export default function TicketsPage() {
                         key={value}
                         type="button"
                         onClick={() => setFilter(value)}
-                        className={`shrink-0 rounded-xl border px-3.5 py-2 text-[9px] font-black transition ${
+                        className={`shrink-0 rounded-xl border px-3.5 py-2 text-[9px] font-black transition-all duration-200 ease-out ${
                           filter === value
                             ? "border-teal-200 bg-teal-50 text-teal-700 shadow-sm"
                             : "border-slate-200 bg-white text-slate-500 hover:border-teal-200 hover:bg-teal-50/50 hover:text-teal-600"
@@ -442,9 +442,9 @@ export default function TicketsPage() {
           {/* BENEFITS */}
 
           <section className="mt-5 grid gap-3 sm:grid-cols-3">
-            <Benefit icon="âœ“" title="Clear communication" text="Keep every issue and support request together." />
-            <Benefit icon="â†»" title="Easy follow-up" text="Refresh your ticket history whenever you need." />
-            <Benefit icon="â—Ž" title="Organized support" text="Search and filter instead of hunting through messages." />
+            <Benefit icon="OK" title="Clear communication" text="Keep every issue and support request together." />
+            <Benefit icon="~" title="Easy follow-up" text="Refresh your ticket history whenever you need." />
+            <Benefit icon="O" title="Organized support" text="Search and filter instead of hunting through messages." />
           </section>
 
           {/* FAQ */}
@@ -465,7 +465,7 @@ export default function TicketsPage() {
             </div>
           </section>
 
-          <section className="relative mt-6 overflow-hidden rounded-[30px] bg-gradient-to-r from-teal-500 via-cyan-500 to-cyan-600 p-5 text-white shadow-[0_22px_55px_rgba(79,70,229,0.20)] sm:p-7">
+          <section className="relative mt-6 overflow-hidden rounded-[30px] bg-gradient-to-r from-teal-500 via-cyan-500 to-cyan-600 p-5 text-white shadow-[0_22px_55px_rgba(13,148,136,0.20)] sm:p-7">
             <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-white/10 blur-xl" />
             <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
@@ -489,9 +489,9 @@ export default function TicketsPage() {
                     block: "center",
                   })
                 }
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white px-6 text-xs font-black text-teal-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-teal-50"
+                className="inline-flex h-12 shrink-0 items-center justify-center rounded-2xl bg-white px-6 text-xs font-black text-teal-700 shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-teal-50"
               >
-                Open a Ticket â†’
+                Open a Ticket &gt;
               </button>
             </div>
           </section>
@@ -520,7 +520,7 @@ function TicketCard({
     <article
       className={`overflow-hidden rounded-[24px] border bg-white transition-all ${
         expanded
-          ? "border-teal-200 shadow-[0_14px_40px_rgba(99,102,241,0.09)]"
+          ? "border-teal-200 shadow-[0_14px_40px_rgba(13,148,136,0.09)]"
           : "border-slate-200 shadow-[0_7px_25px_rgba(15,23,42,0.035)] hover:border-teal-200"
       }`}
     >
@@ -562,7 +562,7 @@ function TicketCard({
           </div>
 
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-sm font-black text-slate-400">
-            {expanded ? "âˆ’" : "+"}
+            {expanded ? "-" : "+"}
           </span>
         </div>
       </button>
@@ -608,14 +608,14 @@ function statusMeta(status: Ticket["status"]) {
 
   if (status === "IN_PROGRESS") {
     return {
-      icon: "â†»",
+      icon: "~",
       iconClass: "bg-blue-50 text-blue-600 ring-1 ring-blue-100",
       badge: "border-blue-200 bg-blue-50 text-blue-700",
     };
   }
 
   return {
-    icon: "âœ“",
+    icon: "OK",
     iconClass: "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100",
     badge: "border-emerald-200 bg-emerald-50 text-emerald-700",
   };
@@ -702,7 +702,7 @@ function Benefit({
 
 function Faq({ question, answer }: { question: string; answer: string }) {
   return (
-    <details className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 transition hover:border-teal-200">
+    <details className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 transition-all duration-200 ease-out hover:border-teal-200">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xs font-black text-slate-800">
         <span>{question}</span>
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-black text-teal-600 shadow-sm">
@@ -734,7 +734,7 @@ function Alert({
       }`}
     >
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white font-black shadow-sm">
-        {good ? "âœ“" : "!"}
+        {good ? "OK" : "!"}
       </span>
       <span className="pt-1">{message}</span>
     </div>

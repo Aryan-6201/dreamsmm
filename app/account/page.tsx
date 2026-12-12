@@ -98,14 +98,22 @@ export default async function AccountPage() {
             </a>
           </div>
 
-          <section className="mt-6 overflow-hidden rounded-[30px] border border-white bg-white/85 shadow-[0_22px_70px_rgba(13,148,136,.09)] backdrop-blur-sm">
-            <div className="relative overflow-hidden bg-gradient-to-br from-teal-700 via-cyan-600 to-teal-500 p-6 text-white sm:p-8">
+          <section className="mt-6 overflow-hidden rounded-[30px] border border-slate-800/10 bg-white shadow-[0_30px_100px_rgba(2,6,23,.18)]">
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#020617] via-[#0b1725] to-[#064e3b] p-7 text-white sm:p-10">
               <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/15 blur-[70px]" />
               <div className="pointer-events-none absolute -bottom-28 left-1/3 h-52 w-72 rounded-full bg-teal-300/20 blur-[75px]" />
               <div className="pointer-events-none absolute right-8 top-8 h-32 w-32 rounded-full border border-white/10" />
 
-              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[24px] border border-white/20 bg-white/15 text-3xl font-black shadow-lg backdrop-blur-sm">
+              <div className="relative mb-7 flex items-center justify-between border-b border-white/10 pb-5">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[.35em] text-emerald-300">ARYA XRM</p>
+                  <p className="mt-1 text-[9px] font-semibold uppercase tracking-[.22em] text-white/40">Premium Member Account</p>
+                </div>
+                <div className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-[9px] font-black uppercase tracking-[.18em] text-amber-200">
+                  ✦ Elite
+                </div>
+              </div>              <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[26px] border border-amber-200/30 bg-gradient-to-br from-amber-200/25 via-emerald-400/20 to-cyan-300/10 text-3xl font-black shadow-[0_15px_45px_rgba(0,0,0,.3)] backdrop-blur-xl">
                   {initial}
                 </div>
 
@@ -125,13 +133,11 @@ export default async function AccountPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-sm sm:min-w-[190px]">
+                <div className="rounded-[24px] border border-emerald-200/20 bg-gradient-to-br from-white/[0.13] to-white/[0.04] px-7 py-6 shadow-[0_20px_60px_rgba(0,0,0,.25)] backdrop-blur-2xl sm:min-w-[235px]">
                   <p className="text-[8px] font-black uppercase tracking-[.2em] text-white/55">
                     Available Balance
                   </p>
-                  <p className="mt-1 text-2xl font-black tracking-tight">
-                    â‚¹{balance}
-                  </p>
+                  <p className="mt-1 text-4xl font-black tracking-[-.05em]">{"\u20B9"}{balance}</p>
                   <p className="mt-1 text-[9px] font-bold text-white/55">
                     Ready to use
                   </p>
@@ -139,7 +145,7 @@ export default async function AccountPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
+            <div className="grid gap-3 bg-gradient-to-b from-slate-50 to-white p-5 sm:grid-cols-3 sm:p-6">
               <AccountStat
                 icon={<ShoppingBag className="h-5 w-5" />}
                 label="Total Orders"

@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type Popup = {
   id: number;
@@ -19,6 +19,71 @@ type Popup = {
   autoClose?: number | null;
 };
 
+const themes = {
+  CYAN: {
+    accent: "from-cyan-500 via-sky-500 to-blue-600",
+    soft: "bg-cyan-50",
+    text: "text-cyan-700",
+    border: "border-cyan-100",
+    button: "bg-slate-950 hover:bg-slate-800",
+    glow: "bg-cyan-200",
+    icon: "✦",
+  },
+  VIOLET: {
+    accent: "from-violet-500 via-purple-500 to-fuchsia-500",
+    soft: "bg-violet-50",
+    text: "text-violet-700",
+    border: "border-violet-100",
+    button: "bg-violet-600 hover:bg-violet-700",
+    glow: "bg-violet-200",
+    icon: "✧",
+  },
+  GREEN: {
+    accent: "from-emerald-400 via-green-500 to-teal-500",
+    soft: "bg-emerald-50",
+    text: "text-emerald-700",
+    border: "border-emerald-100",
+    button: "bg-emerald-600 hover:bg-emerald-700",
+    glow: "bg-emerald-200",
+    icon: "✓",
+  },
+  ORANGE: {
+    accent: "from-orange-400 via-amber-500 to-yellow-500",
+    soft: "bg-orange-50",
+    text: "text-orange-700",
+    border: "border-orange-100",
+    button: "bg-orange-600 hover:bg-orange-700",
+    glow: "bg-orange-200",
+    icon: "⚡",
+  },
+  RED: {
+    accent: "from-red-400 via-rose-500 to-pink-500",
+    soft: "bg-red-50",
+    text: "text-red-700",
+    border: "border-red-100",
+    button: "bg-red-600 hover:bg-red-700",
+    glow: "bg-red-200",
+    icon: "!",
+  },
+  DARK: {
+    accent: "from-slate-400 via-slate-600 to-slate-800",
+    soft: "bg-slate-100",
+    text: "text-slate-700",
+    border: "border-slate-200",
+    button: "bg-slate-900 hover:bg-slate-800",
+    glow: "bg-slate-200",
+    icon: "◉",
+  },
+};
+
+const labels: Record<string, string> = {
+  ANNOUNCEMENT: "Official Announcement",
+  SUCCESS: "Good News",
+  OFFER: "Exclusive Offer",
+  WARNING: "Important Notice",
+  MAINTENANCE: "Maintenance Update",
+};
+
 export default function UserPopup() {
   const [popup, setPopup] = useState<Popup | null>(null);
   const [visible, setVisible] = useState(false);
@@ -26,6 +91,8 @@ export default function UserPopup() {
   const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadPopup() {
       try {
         const response = await fetch("/api/popups", {
@@ -40,30 +107,51 @@ export default function UserPopup() {
           ? data.popups[0]
           : data?.popup;
 
-        if (!nextPopup) return;
+        if (!nextPopup || cancelled) return;
 
         setPopup(nextPopup);
 
-        requestAnimationFrame(() => {
-          setTimeout(() => setVisible(true), 80);
-        });
+        window.setTimeout(() => {
+          if (!cancelled) setVisible(true);
+        }, 120);
       } catch {
         // Ignore popup loading errors.
       }
     }
 
     loadPopup();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  function closePopup() {
-    if (!popup) return;
+  const trackEvent = useCallback(
+    (type: "CLICK" | "DISMISS") => {
+      if (!popup) return;
+
+      fetch("/api/popups/event", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          popupId: popup.id,
+          type,
+        }),
+      }).catch(() => {});
+    },
+    [popup]
+  );
+
+  const closePopup = useCallback(() => {
+    if (!popup || closing) return;
 
     trackEvent("DISMISS");
-
     setClosing(true);
     setVisible(false);
 
-    setTimeout(async () => {
+    window.setTimeout(async () => {
       try {
         await fetch("/api/popups/dismiss", {
           method: "POST",
@@ -80,20 +168,10 @@ export default function UserPopup() {
 
       setPopup(null);
       setClosing(false);
-    }, 300);
-  }
+    }, 350);
+  }, [popup, closing, trackEvent]);
 
-  function trackEvent(type: "CLICK" | "DISMISS") {
-    if (!popup) return;
-
-    fetch("/api/popups/event", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ popupId: popup.id, type }),
-    }).catch(() => {});
-  }
-
-  function openButton() {
+  const openButton = useCallback(() => {
     if (!popup?.buttonUrl) return;
 
     trackEvent("CLICK");
@@ -110,7 +188,25 @@ export default function UserPopup() {
     } else {
       window.location.href = popup.buttonUrl;
     }
-  }
+  }, [popup, trackEvent]);
+
+  useEffect(() => {
+    if (!popup || !visible) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePopup();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [popup, visible, closePopup]);
 
   useEffect(() => {
     if (!popup?.autoClose || popup.autoClose <= 0 || !visible) {
@@ -135,108 +231,78 @@ export default function UserPopup() {
     }, 250);
 
     return () => window.clearInterval(timer);
-  }, [popup?.id, popup?.autoClose, visible]);
-
-  const theme = popup?.theme || "CYAN";
-
-  const themeConfig = {
-    CYAN: {
-      glow: "from-cyan-400/30 to-blue-500/20",
-      accent: "from-cyan-400 via-blue-500 to-cyan-400",
-      badge: "bg-cyan-50 text-cyan-700 border-cyan-100",
-      button: "bg-cyan-600 hover:bg-cyan-700",
-      icon: "🔷",
-    },
-    VIOLET: {
-      glow: "bg-violet-500/20",
-      accent: "via-violet-400",
-      badge: "bg-violet-50 text-violet-700 border-violet-100",
-      button: "bg-violet-600 hover:bg-violet-700",
-      icon: "✦",
-    },
-    GREEN: {
-      glow: "bg-emerald-500/20",
-      accent: "via-emerald-400",
-      badge: "bg-emerald-50 text-emerald-700 border-emerald-100",
-      button: "bg-emerald-600 hover:bg-emerald-700",
-      icon: "✓",
-    },
-    ORANGE: {
-      glow: "bg-orange-500/20",
-      accent: "via-orange-400",
-      badge: "bg-orange-50 text-orange-700 border-orange-100",
-      button: "bg-orange-500 hover:bg-orange-600",
-      icon: "⚡",
-    },
-    RED: {
-      glow: "bg-red-500/20",
-      accent: "via-red-400",
-      badge: "bg-red-50 text-red-700 border-red-100",
-      button: "bg-red-600 hover:bg-red-700",
-      icon: "!",
-    },
-    DARK: {
-      glow: "bg-slate-500/20",
-      accent: "via-slate-300",
-      badge: "bg-slate-800 text-slate-200 border-slate-700",
-      button: "bg-slate-900 hover:bg-slate-800",
-      icon: "◉",
-    },
-  }[theme];
+  }, [popup?.id, popup?.autoClose, visible, closePopup]);
 
   if (!popup) return null;
 
+  const theme = themes[popup.theme || "CYAN"] || themes.CYAN;
+  const badge = labels[popup.type || "ANNOUNCEMENT"];
+
+  const progress =
+    remaining !== null && popup.autoClose
+      ? (remaining / popup.autoClose) * 100
+      : 100;
+
   return (
     <div
-      className={`fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden p-4 transition-all duration-500 ${
+      className={`fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto p-3 transition-all duration-500 sm:p-6 ${
         visible && !closing
-          ? "bg-slate-950/65 backdrop-blur-xl"
-          : "bg-transparent backdrop-blur-0"
+          ? "bg-slate-950/30 backdrop-blur-lg"
+          : "pointer-events-none bg-transparent"
       }`}
     >
+      {/* Background glow */}
       <div
-        className={`pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400/20 blur-[130px] transition-all duration-700 ${
-          visible
-            ? "scale-100 opacity-100"
-            : "scale-50 opacity-0"
+        className={`pointer-events-none absolute left-1/2 top-1/2 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px] transition-all duration-700 ${theme.glow} ${
+          visible ? "scale-100 opacity-40" : "scale-50 opacity-0"
         }`}
       />
 
+      {/* Main Card */}
       <div
-        className={`relative w-full max-w-[470px] overflow-hidden rounded-[34px] border border-white/30 bg-white shadow-[0_40px_120px_rgba(0,0,0,.4)] transition-all duration-500 ${
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dreamsmm-popup-title"
+        className={`relative my-auto w-full max-w-[475px] overflow-hidden rounded-[30px] border border-white/90 bg-white shadow-[0_35px_110px_rgba(15,23,42,0.20)] transition-all duration-500 sm:rounded-[34px] ${
           visible && !closing
             ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-10 scale-[.92] opacity-0"
+            : "translate-y-10 scale-[0.96] opacity-0"
         }`}
       >
-        <div className={`absolute inset-x-0 top-0 z-30 h-[2px] bg-gradient-to-r from-transparent ${themeConfig.accent} to-transparent`} />
+        {/* Top gradient line */}
+        <div className={`absolute inset-x-0 top-0 z-20 h-[4px] bg-gradient-to-r ${theme.accent}`} />
 
-        {/* Floating iOS-style sparkle */}
-        <div
-          className={`pointer-events-none absolute right-7 top-7 z-30 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/40 bg-white/20 text-2xl shadow-xl backdrop-blur-xl transition-all duration-700 ${
-            visible
-              ? "translate-y-0 rotate-0 opacity-100"
-              : "-translate-y-5 rotate-12 opacity-0"
-          }`}
-        >
-          ✨
+        {/* Brand header */}
+        <div className="flex items-center justify-between border-b border-slate-100/80 px-5 py-4 sm:px-7">
+          <div className="flex items-center gap-3">
+            <div className={`relative flex h-11 w-11 items-center justify-center rounded-[15px] bg-gradient-to-br ${theme.accent} text-lg font-black text-white shadow-lg`}>
+              D
+              <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-[3px] border-white bg-emerald-400" />
+            </div>
+
+            <div>
+              <p className="text-[14px] font-black tracking-tight text-slate-950">
+                DreamSMM
+              </p>
+              <p className="mt-0.5 text-[10px] font-medium tracking-wide text-slate-400">
+                YOUR GROWTH PARTNER
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={closePopup}
+            aria-label="Close popup"
+            className="group flex h-10 w-10 items-center justify-center rounded-full border border-slate-800 bg-slate-950 text-white shadow-[0_5px_18px_rgba(15,23,42,0.28)] transition-all duration-300 hover:rotate-90 hover:scale-110 hover:bg-black hover:shadow-[0_8px_25px_rgba(0,0,0,0.35)] active:scale-95"
+          >
+            <span className="text-xl leading-none">×</span>
+          </button>
         </div>
-
-        {/* Close */}
-        <button
-          type="button"
-          onClick={closePopup}
-          aria-label="Close announcement"
-          className="group absolute right-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white shadow-lg backdrop-blur-xl transition duration-300 hover:scale-110 hover:bg-black/35"
-        >
-          <span className="text-[22px] font-light leading-none transition duration-300 group-hover:rotate-90">
-            ×
-          </span>
-        </button>
 
         {/* Hero */}
         {popup.imageUrl ? (
-          <div className="relative h-[235px] overflow-hidden bg-slate-950">
+          <div className="relative h-[190px] overflow-hidden bg-slate-100 sm:h-[225px]">
             <img
               src={popup.imageUrl}
               alt=""
@@ -245,128 +311,141 @@ export default function UserPopup() {
                 event.currentTarget.style.display = "none";
               }}
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent" />
-
-            <div className="absolute bottom-6 left-6">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-lg font-black text-cyan-300 shadow-lg backdrop-blur-xl">
-                  D
-                </div>
-
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-cyan-300">
-                    DreamSMM
-                  </p>
-
-                  <div className="mt-1 flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.9)]" />
-                    <span className="text-[9px] font-medium text-slate-300">
-                      Official announcement
-                    </span>
-                  </div>
-                </div>
-              </div>
+            <div className="absolute bottom-4 left-5">
+              <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-700 shadow-sm backdrop-blur">
+                DreamSMM Official
+              </span>
             </div>
           </div>
         ) : (
-          <div className="relative h-[220px] overflow-hidden bg-[#07111f]">
-            <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
-            <div className="absolute -bottom-36 -left-24 h-80 w-80 rounded-full bg-violet-500/20 blur-3xl" />
+          <div className="relative h-[175px] overflow-hidden bg-gradient-to-br from-[#f8fbff] via-white to-[#eef7ff] sm:h-[195px]">
+            <div className={`absolute -right-16 -top-24 h-64 w-64 rounded-full blur-3xl opacity-60 ${theme.glow}`} />
 
-            <div className="absolute right-8 top-9 h-28 w-28 rounded-full border border-white/10" />
-            <div className="absolute right-14 top-15 h-16 w-16 rounded-full border border-cyan-300/10" />
+            <div className="absolute -bottom-24 -left-12 h-52 w-52 rounded-full bg-violet-100/70 blur-3xl" />
 
-            {/* iPhone-style notification icon */}
-            <div className="absolute right-10 top-20 flex h-16 w-16 items-center justify-center rounded-[22px] border border-white/10 bg-white/10 text-3xl shadow-2xl backdrop-blur-xl">
-              🔔
+            <div className="absolute right-9 top-8 h-24 w-24 rounded-full border border-slate-200/70" />
+            <div className="absolute right-[60px] top-[60px] h-12 w-12 rounded-full border border-slate-200/70" />
+
+            <div className="absolute right-12 top-12 flex h-[65px] w-[65px] items-center justify-center rounded-[23px] border border-white bg-white/90 text-3xl text-slate-800 shadow-[0_15px_40px_rgba(15,23,42,0.10)] backdrop-blur-xl">
+              {theme.icon}
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#07111f] to-transparent" />
-
-            <div className="absolute bottom-7 left-7">
-              <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-lg font-black text-cyan-300 shadow-xl backdrop-blur-xl">
-                  D
-                </div>
-
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.25em] text-cyan-300">
-                    DreamSMM
-                  </p>
-
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    Official announcement
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.9)]" />
-
-                <span className="text-[10px] font-semibold text-slate-400">
-                  Important update
+            <div className="absolute bottom-7 left-6 sm:left-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white bg-white/90 px-3 py-1.5 shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-slate-500">
+                  A MESSAGE FOR YOU
                 </span>
               </div>
+
+              <p className="mt-3 text-[23px] font-black tracking-tight text-slate-950">
+                Something important.
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-slate-400">
+                Stay informed. Stay ahead.
+              </p>
             </div>
           </div>
         )}
 
         {/* Content */}
-        <div className="relative px-7 pb-7 pt-6">
-          <div className={`mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${themeConfig.badge}`}>
-            <span className="text-sm">✨</span>
+        <div className="px-5 pb-6 pt-6 sm:px-8 sm:pb-8">
+          {/* Category */}
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 ${theme.soft} ${theme.border} ${theme.text}`}>
+              <span className="text-xs">{theme.icon}</span>
+              <span className="text-[9px] font-extrabold uppercase tracking-[0.13em]">
+                {badge}
+              </span>
+            </span>
 
-            <span className="text-[9px] font-black uppercase tracking-[0.16em]">
-              {popup.type || "ANNOUNCEMENT"}
+            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">
+              OFFICIAL
             </span>
           </div>
 
-          <h2 className="text-[26px] font-black leading-[1.12] tracking-[-0.035em] text-slate-950">
+          {/* Title */}
+          <h2
+            id="dreamsmm-popup-title"
+            className="break-words text-[26px] font-black leading-[1.16] tracking-[-1px] text-slate-950 sm:text-[30px]"
+          >
             {popup.title}
           </h2>
 
-          <p className="mt-4 whitespace-pre-wrap text-[14px] leading-6 text-slate-500">
+          <div className={`mt-4 h-[3px] w-12 rounded-full bg-gradient-to-r ${theme.accent}`} />
+
+          {/* Message */}
+          <p className="mt-4 whitespace-pre-wrap break-words text-[13px] leading-[1.9] text-slate-500 sm:text-[14px]">
             {popup.message}
           </p>
 
+          {/* Information card */}
+          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-slate-100 bg-gradient-to-r from-slate-50 to-white p-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-slate-100">
+              <span className="text-lg">✓</span>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-extrabold text-slate-800">
+                You're receiving an official update
+              </p>
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+                From the DreamSMM team.
+              </p>
+            </div>
+          </div>
+
+          {/* CTA */}
           {popup.buttonText && popup.buttonUrl && (
             <button
               type="button"
               onClick={openButton}
-              className={`group mt-6 flex w-full items-center justify-center gap-3 rounded-[18px] px-5 py-4 text-sm font-bold text-white shadow-[0_14px_35px_rgba(7,17,31,.25)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_45px_rgba(7,17,31,.32)] ${themeConfig.button}`}
+              className={`group mt-5 flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-[16px] text-[13px] font-extrabold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 ${theme.button}`}
             >
               <span>{popup.buttonText}</span>
 
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-base transition duration-300 group-hover:translate-x-1 group-hover:bg-white/15">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-base transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white/25">
                 →
               </span>
             </button>
           )}
 
+          {/* Dismiss */}
           <button
             type="button"
             onClick={closePopup}
-            className="mt-3 w-full rounded-[18px] px-5 py-3 text-xs font-semibold text-slate-400 transition hover:bg-slate-50 hover:text-slate-600"
+            className="mt-3 w-full rounded-xl py-3 text-[11px] font-bold text-slate-400 transition-all duration-200 hover:bg-slate-50 hover:text-slate-700"
           >
             Maybe later
           </button>
 
-          <div className="mt-5 flex items-center justify-center gap-2">
-            <span className="h-px w-8 bg-slate-100" />
-
+          {/* Footer */}
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <span className="h-px w-7 bg-slate-100" />
             <span className="text-[8px] font-bold uppercase tracking-[0.22em] text-slate-300">
-              DreamSMM • Official
+              DreamSMM · Built for growth
             </span>
-
-            <span className="h-px w-8 bg-slate-100" />
+            <span className="h-px w-7 bg-slate-100" />
           </div>
+
+          {remaining !== null && (
+            <p className="mt-3 text-center text-[10px] font-semibold text-slate-400">
+              This notification closes in {remaining}s
+            </p>
+          )}
         </div>
 
-        <div className="h-[3px] w-full bg-slate-100">
-          <div className="h-full w-1/3 bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500" />
+        {/* Auto-close progress */}
+        <div className="h-[3px] w-full overflow-hidden bg-slate-100">
+          <div
+            className={`h-full rounded-r-full bg-gradient-to-r ${theme.accent} transition-all duration-300`}
+            style={{ width: `${progress}%` }}
+          />
         </div>
       </div>
     </div>
   );
 }
+

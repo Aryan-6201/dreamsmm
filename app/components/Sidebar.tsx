@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -80,6 +80,11 @@ const mainItems = [
     href: "/account",
     icon: UserRound,
   },
+  {
+    label: "Referrals",
+    href: "/referrals",
+    icon: Users,
+  },
 ];
 
 /* ============================================================
@@ -107,6 +112,11 @@ const toolItems = [
     href: "/affiliates",
     icon: Users,
   },
+  {
+    label: "API Providers",
+    href: "/admin/api-providers",
+    icon: Zap,
+  },
 ];
 
 /* ============================================================
@@ -118,6 +128,8 @@ export default function Sidebar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userName, setUserName] = useState("My Account");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -269,9 +281,9 @@ export default function Sidebar() {
           fixed inset-y-0 left-0 z-[110]
           flex h-screen w-[min(400px,100vw)] max-w-[100vw] flex-col
           overflow-hidden
-          border-r border-cyan-100
-          bg-[#f4fcfd]
-          shadow-[18px_0_55px_rgba(13,148,136,.10)]
+          border-r border-slate-200/80
+          bg-[#f8fcfd]
+          shadow-[18px_0_55px_rgba(15,23,42,.08)]
           transition-transform duration-300
           ease-[cubic-bezier(.22,1,.36,1)]
           sm:w-[400px]
@@ -363,7 +375,7 @@ export default function Sidebar() {
             relative min-h-0 flex-1
             overflow-y-auto scrollbar-thin
             overscroll-contain
-            px-3 pb-5 pt-5
+            px-3 pb-5 pt-4
             [scrollbar-width:thin]
             [scrollbar-color:#ddd6fe_transparent]
           "
@@ -375,7 +387,7 @@ export default function Sidebar() {
             Main Menu
           </SectionTitle>
 
-          <div className="space-y-1.5.5">
+          <div className="space-y-1.5">
 
             {mainItems.map((item) => (
               <NavItem
@@ -401,7 +413,7 @@ export default function Sidebar() {
             Tools
           </SectionTitle>
 
-          <div className="space-y-1.5.5">
+          <div className="space-y-1.5">
 
             {toolItems.map((item) => (
               <NavItem
@@ -416,43 +428,13 @@ export default function Sidebar() {
 
           </div>
 
-          {/* ==================================================
-              PREMIUM CARD
-          ================================================== */}
-
-          <div className="mt-6 rounded-[26px] border border-white/80 bg-gradient-to-br from-cyan-50 via-white to-teal-50 p-4 shadow-[0_18px_45px_rgba(13,148,136,.12)] shadow-[0_8px_28px_rgba(13,148,136,.055)]">
-
-            <div className="flex items-center gap-3">
-
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-500 text-white shadow-[0_12px_32px_rgba(13,148,136,.22)]">
-                <Sparkles className="h-[18px] w-[18px]" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-
-                <p className="text-[11px] font-black text-slate-900">
-                  Premium Workspace
-                </p>
-
-                <p className="mt-1 text-[9px] font-medium leading-4 text-slate-500">
-                  Everything you need in one place.
-                </p>
-
-              </div>
-
-              <Zap className="h-4 w-4 shrink-0 text-teal-500" />
-
-            </div>
-
-          </div>
-
         </nav>
 
         {/* ====================================================
             BOTTOM ACCOUNT
         ==================================================== */}
 
-        <div className="relative shrink-0 border-t border-slate-200/70 bg-white/90 p-3 backdrop-blur-md">
+        <div className="relative shrink-0 border-t border-slate-200/70 bg-white/95 p-3 backdrop-blur-xl">
 
           <Link
             href="/account"
@@ -480,21 +462,42 @@ export default function Sidebar() {
 
           </Link>
 
-          <Link
-            href="/login"
-            onClick={closeMobile}
-            className="group mt-0.5 flex min-h-[44px] items-center gap-3 rounded-2xl px-2.5 py-2 transition hover:bg-red-50"
-          >
+          <button
+            type="button"
+            disabled={loggingOut}
+            onClick={async () => {
+              if (loggingOut) return;
+              setLoggingOut(true);
+              closeMobile();
 
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition group-hover:text-red-500">
+              try {
+                const response = await fetch("/api/logout", {
+                  method: "POST",
+                  credentials: "same-origin",
+                  cache: "no-store",
+                });
+
+                if (!response.ok) {
+                  throw new Error("Logout request failed");
+                }
+              } catch (error) {
+                console.error("Sign out failed:", error);
+              } finally {
+                // Replace history so Back does not return to the protected page.
+                window.location.replace("/login");
+              }
+            }}
+            className="group mt-1 flex min-h-[46px] w-full items-center gap-3 rounded-2xl border border-transparent px-2.5 py-2 text-left transition hover:border-red-100 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+          >
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-400 transition group-hover:bg-red-100 group-hover:text-red-600">
               <LogOut className="h-4 w-4" />
             </div>
 
-            <span className="text-[11px] font-bold text-slate-500 transition group-hover:text-red-500">
-              Sign out
+            <span className="flex-1 text-[12px] font-semibold text-slate-600 transition group-hover:text-red-600">
+              {loggingOut ? "Signing out..." : "Sign out"}
             </span>
-
-          </Link>
+            <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-red-400" />
+          </button>
 
         </div>
 
@@ -533,23 +536,19 @@ function NavItem({
       href={href}
       onClick={onClick}
       className={`
-        group relative flex min-h-[52px] items-center gap-3
-        overflow-hidden rounded-[16px] px-3
+        group relative flex min-h-[48px] items-center gap-3
+        overflow-hidden rounded-[15px] px-2.5
         transition-all duration-300
 
         ${
           active
-            ? "border border-cyan-200 bg-gradient-to-r from-cyan-50 via-white to-[#fffdf0] text-teal-800 shadow-[0_10px_30px_rgba(13,148,136,.14)]"
+            ? "border border-teal-100 bg-gradient-to-r from-teal-50 via-white to-cyan-50 text-teal-800 shadow-[0_6px_18px_rgba(13,148,136,.09)]"
             : "border border-transparent bg-transparent text-slate-700 hover:border-cyan-100 hover:bg-white hover:text-teal-700 hover:shadow-[0_5px_18px_rgba(13,148,136,.045)]"
         }
       `}
     >
 
       {/* Active indicator */}
-
-      {active && (
-        <span className="absolute left-0 top-2.5 h-7 w-[3px] rounded-r-full bg-gradient-to-b from-[#ffd84d] to-[#f5b800]" />
-      )}
 
       {/* Icon */}
 
@@ -572,7 +571,7 @@ function NavItem({
 
       <span
         className={`
-          flex-1 text-[14px] font-bold leading-none
+          flex-1 text-[13px] font-semibold leading-none
           ${
             active
               ? "text-teal-800"
@@ -641,11 +640,17 @@ function Brand() {
 
       <span className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent" />
 
-      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#ffd84d]" />
-
     </div>
   );
 }
+
+
+
+
+
+
+
+
 
 
 

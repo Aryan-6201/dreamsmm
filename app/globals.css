@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   --background: #06040b;
@@ -66,4 +66,141 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #7c3aed;
+}
+
+.dream-live-glow { animation: dreamGlow 4s ease-in-out infinite alternate; }
+.dream-float { animation: dreamFloat 5s ease-in-out infinite; }
+.dream-shine { position:relative; overflow:hidden; }
+.dream-shine::after { content:''; position:absolute; top:0; left:-120%; width:60%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent); transform:skewX(-20deg); animation:dreamShine 4s ease-in-out infinite; pointer-events:none; }
+@keyframes dreamGlow { from { box-shadow:0 0 10px rgba(139,92,246,.12); } to { box-shadow:0 0 30px rgba(168,85,247,.4); } }
+@keyframes dreamFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+@keyframes dreamShine { 0%,60% { left:-120%; } 100% { left:150%; } }
+@media (prefers-reduced-motion: reduce) { .dream-live-glow,.dream-float,.dream-shine::after { animation:none !important; } }
+/* DREAMSMM CYBERPUNK ANIMATIONS */
+
+.dream-aurora {
+  background: linear-gradient(
+    125deg,
+    #09051f,
+    #30106b,
+    #6d28d9,
+    #172554,
+    #09051f
+  );
+  background-size: 400% 400%;
+  animation: dreamAurora 12s ease infinite;
+}
+
+.dream-neon-border {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#100a25,#100a25) padding-box,
+    linear-gradient(120deg,#a855f7,#06b6d4,#ec4899,#a855f7) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: dreamBorder 5s linear infinite;
+}
+
+.dream-scanner {
+  position: relative;
+  overflow: hidden;
+}
+
+.dream-scanner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(168,85,247,.18),
+    transparent
+  );
+  transform: translateY(-100%);
+  animation: dreamScan 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.dream-particle {
+  animation: dreamParticle 6s ease-in-out infinite;
+}
+
+.dream-particle:nth-child(even) {
+  animation-delay: -3s;
+}
+
+@keyframes dreamAurora {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes dreamBorder {
+  to { background-position: 0 0, 300% 300%; }
+}
+
+@keyframes dreamScan {
+  0% { transform: translateY(-100%); }
+  70%,100% { transform: translateY(100%); }
+}
+
+@keyframes dreamParticle {
+  0%,100% { transform: translate(0,0); opacity:.3; }
+  50% { transform: translate(12px,-20px); opacity:1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dream-aurora,
+  .dream-neon-border,
+  .dream-scanner,
+  .dream-particle {
+    animation: none !important;
+  }
+}
+
+
+
+/* Premium dashboard card animations */
+@keyframes dashboardCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-stats > * {
+  animation: dashboardCardEnter 650ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.dashboard-stats > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.dashboard-stats > *:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.dashboard-stats > *:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.dashboard-stat-card {
+  transition: transform 350ms ease, box-shadow 350ms ease, border-color 350ms ease;
+}
+
+.dashboard-stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 55px rgba(34, 211, 238, .12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-stats > *,
+  .dashboard-stat-card {
+    animation: none !important;
+    transition: none !important;
+  }
 }

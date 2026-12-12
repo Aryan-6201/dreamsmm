@@ -1,6 +1,3 @@
-
-
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -31,7 +28,16 @@ import {
   SiX,
   SiSpotify,
   SiReddit,
+  SiDiscord,
+  SiTwitch,
+  SiPinterest,
+  SiSnapchat,
+  SiWhatsapp,
 } from "react-icons/si";
+
+
+
+import { FaLinkedinIn } from "react-icons/fa";
 
 import type { IconType } from "react-icons";
 
@@ -77,15 +83,17 @@ export default function OrderForm({
   const [comments, setComments] = useState("");
 
   useEffect(() => {
+  let active = true;
+
   async function loadCategoryConfigs() {
     try {
-      const response = await fetch("/api/categories", {
+      const response = await fetch(`/api/categories?t=${Date.now()}`, {
         cache: "no-store",
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && active) {
         setCategoryConfigs(data.categories || []);
       }
     } catch (error) {
@@ -93,7 +101,26 @@ export default function OrderForm({
     }
   }
 
-  loadCategoryConfigs();
+  void loadCategoryConfigs();
+
+  const handleFocus = () => {
+    void loadCategoryConfigs();
+  };
+
+  const handleVisibility = () => {
+    if (document.visibilityState === "visible") {
+      void loadCategoryConfigs();
+    }
+  };
+
+  window.addEventListener("focus", handleFocus);
+  document.addEventListener("visibilitychange", handleVisibility);
+
+  return () => {
+    active = false;
+    window.removeEventListener("focus", handleFocus);
+    document.removeEventListener("visibilitychange", handleVisibility);
+  };
 }, []);
 
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -111,6 +138,7 @@ export default function OrderForm({
      service category first, then chooses a service.
   ========================================================= */
 const platforms = useMemo(() => {
+    console.log("🔥 PLATFORM VALUES:", services.map((s) => s.platform));
   const seen = new Map<string, string>();
 
   services.forEach((service) => {
@@ -141,7 +169,7 @@ const platforms = useMemo(() => {
 }, [services]);
 
 const categories = useMemo(() => {
-  const serviceCategories = new Map<string, string>();
+  const serviceCategoryKeys = new Set<string>();
 
   services.forEach((service) => {
     if (
@@ -151,42 +179,27 @@ const categories = useMemo(() => {
       return;
     }
 
-    const value = service.category?.trim() || "Other";
-    const key = value.toLowerCase();
+    const value =
+      service.category?.trim() ||
+      service.platform?.trim() ||
+      "Other";
 
-    if (!serviceCategories.has(key)) {
-      serviceCategories.set(key, value);
-    }
+    serviceCategoryKeys.add(value.toLowerCase());
   });
 
-  const configured = categoryConfigs
+  return categoryConfigs
     .filter((config) => config.name.trim())
-    .filter((config) => {
-      const key = config.name.trim().toLowerCase();
-      return serviceCategories.has(key);
-    })
-    .sort((a, b) => {
-  if (a.sortOrder !== b.sortOrder) {
-    return a.sortOrder - b.sortOrder;
-  }
-
-  return a.name.localeCompare(b.name);
-});
-
-  const configuredNames = new Set(
-    configured.map((config) => config.name.trim().toLowerCase())
-  );
-
-  const remaining = Array.from(serviceCategories.values())
-    .filter(
-      (name) => !configuredNames.has(name.toLowerCase())
+    .filter((config) =>
+      serviceCategoryKeys.has(config.name.trim().toLowerCase())
     )
-    .sort((a, b) => a.localeCompare(b));
+    .sort((a, b) => {
+      if (a.sortOrder !== b.sortOrder) {
+        return a.sortOrder - b.sortOrder;
+      }
 
-  return [
-    ...configured.map((config) => config.name.trim()),
-    ...remaining,
-  ];
+      return a.name.localeCompare(b.name);
+    })
+    .map((config) => config.name.trim());
 }, [services, categoryConfigs, selectedPlatform]);
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -199,7 +212,7 @@ const categories = useMemo(() => {
         return;
       }
 
-      const value = service.category?.trim() || "Other";
+      const value = service.category?.trim() || service.platform?.trim() || "Other";
       const key = value.toLowerCase();
       counts.set(key, (counts.get(key) || 0) + 1);
     });
@@ -212,7 +225,7 @@ const categories = useMemo(() => {
 
   services.forEach((service) => {
     const categoryName =
-      service.category?.trim() || "Other";
+      service.category?.trim() || service.platform?.trim() || "Other";
 
     const key = categoryName.toLowerCase();
 
@@ -249,7 +262,7 @@ const categories = useMemo(() => {
 
       return services.some((service) => {
         const categoryName =
-          service.category?.trim() || "Other";
+          service.category?.trim() || service.platform?.trim() || "Other";
 
         if (
           categoryName.toLowerCase() !==
@@ -258,73 +271,7 @@ const categories = useMemo(() => {
           return false;
         }
 
-        <style jsx global>{`
-@keyframes categoryShine {
-  0%, 35% { left: -70%; opacity: 0; }
-  45% { opacity: 1; }
-  65% { left: 140%; opacity: .9; }
-  100% { left: 140%; opacity: 0; }
-}
-
-.category-icon-live {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: linear-gradient(145deg, #24262d, #0b0d12 55%, #020306) !important;
-  border: 1px solid rgba(255,255,255,.18);
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.18),
-    inset 0 -2px 4px rgba(0,0,0,.8),
-    0 3px 9px rgba(0,0,0,.25);
-}
-
-.category-icon-live::before {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: 7px;
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,.18),
-    transparent 35%,
-    transparent 70%,
-    rgba(255,255,255,.06)
-  );
-  z-index: 2;
-  pointer-events: none;
-}
-
-.category-icon-live::after {
-  content: "";
-  position: absolute;
-  top: -30px;
-  left: -70%;
-  width: 9px;
-  height: 90px;
-  transform: rotate(20deg);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255,255,255,.95),
-    transparent
-  );
-  filter: blur(.5px);
-  z-index: 5;
-  pointer-events: none;
-  animation: categoryShine 2.2s ease-in-out infinite;
-}
-
-.category-icon-live > svg {
-  position: relative;
-  z-index: 4;
-  color: #111318 !important;
-  stroke: #111318 !important;
-  filter:
-    drop-shadow(0 1px 0 rgba(255,255,255,.2))
-    drop-shadow(0 2px 2px rgba(0,0,0,.9));
-}
-`}</style>
-return (
+        return (
           service.name
             .toLowerCase()
             .includes(categoryQuery) ||
@@ -352,7 +299,7 @@ useEffect(() => {
 
   const firstService = services.find((service) => {
     const serviceCategory =
-      service.category?.trim() || "Other";
+      service.category?.trim() || service.platform?.trim() || "Other";
 
     return (
       serviceCategory.toLowerCase() ===
@@ -382,7 +329,7 @@ useEffect(() => {
         return false;
       }
       const value =
-        service.category?.trim() || "Other";
+        service.category?.trim() || service.platform?.trim() || "Other";
 
       return (
         value.toLowerCase() ===
@@ -627,11 +574,128 @@ useEffect(() => {
   }
 
 
-  return (
-    <form
+  return (<form
       onSubmit={handleSubmit}
       className="block w-full min-w-0 max-w-full space-y-5 overflow-x-hidden box-border"
     >
+      <style jsx global>{`
+@keyframes brandLogoShine {
+  0% {
+    transform: translateX(-180%) rotate(22deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0;
+  }
+
+  24% {
+    opacity: .95;
+  }
+
+  42% {
+    transform: translateX(430%) rotate(22deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(430%) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+.brand-logo-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 13px;
+  border: 1px solid rgba(255,255,255,.65);
+  background: var(--brand-gradient, linear-gradient(135deg,#64748b,#334155));
+  box-shadow:
+    0 7px 18px rgba(15,23,42,.14),
+    inset 0 1px 1px rgba(255,255,255,.42),
+    inset 0 -2px 5px rgba(0,0,0,.12);
+  transition:
+    transform .22s ease,
+    box-shadow .22s ease;
+}
+
+.brand-logo-tile::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,.35),
+      transparent 34%,
+      transparent 68%,
+      rgba(255,255,255,.10)
+    );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.brand-logo-tile::after {
+  content: "";
+  position: absolute;
+  top: -45%;
+  left: -35%;
+  width: 24%;
+  height: 190%;
+  transform: translateX(-180%) rotate(22deg);
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255,255,255,.25),
+      rgba(255,255,255,.95),
+      rgba(255,255,255,.25),
+      transparent
+    );
+  filter: blur(1px);
+  z-index: 5;
+  pointer-events: none;
+  animation: brandLogoShine 3.2s ease-in-out infinite;
+}
+
+.brand-logo-tile > svg {
+  position: relative;
+  z-index: 4;
+  color: #fff !important;
+  fill: currentColor;
+  filter:
+    drop-shadow(0 1px 1px rgba(0,0,0,.22))
+    drop-shadow(0 2px 3px rgba(0,0,0,.18));
+}
+
+.brand-logo-tile:hover {
+  transform: translateY(-1px) scale(1.035);
+  box-shadow:
+    0 10px 24px rgba(15,23,42,.18),
+    inset 0 1px 1px rgba(255,255,255,.48);
+}
+
+.brand-logo-glow {
+  position: relative;
+}
+
+.brand-logo-glow::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 16px;
+  background: var(--brand-gradient, #0ea5e9);
+  filter: blur(12px);
+  opacity: .18;
+  z-index: -1;
+}
+`}</style>
       {/* =====================================================
           PLATFORM QUICK FILTER
           Click a platform icon to see only its services
@@ -759,7 +823,7 @@ useEffect(() => {
             aria-expanded={categoryOpen}
             className={`group flex min-h-[58px] w-full min-w-0 max-w-full items-center gap-3 overflow-hidden rounded-2xl border bg-white px-4 text-left shadow-[0_8px_24px_rgba(13,148,136,.045)] transition-all duration-200 "border-cyan-100 hover:border-cyan-200 hover:shadow-[0_10px_28px_rgba(13,148,136,.07)]"`}
           >
-            <span className="category-main-icon">
+            <span className="brand-logo-tile brand-logo-glow h-8 w-8 rounded-[10px]" style={{ "--brand-gradient": getPlatformGradient(getCategoryPlatform(category, categoryConfigs, services)) } as React.CSSProperties}>
               {(() => {
                 const platform = getCategoryPlatform(
                   category,
@@ -772,7 +836,7 @@ useEffect(() => {
 return BrandIcon ? (
                   <BrandIcon
                     className="h-4 w-4"
-                    style={{ color: getPlatformColor(platform) }}
+                    style={{ color: "#ffffff" }}
                   />
                 ) : (
                   <Sparkles className="h-4 w-4" />
@@ -825,7 +889,7 @@ return BrandIcon ? (
                         }`}
                       >
                         <span
-  className="category-icon-live flex h-7 w-7 shrink-0 items-center justify-center rounded-md shadow-sm"
+  className="brand-logo-tile h-7 w-7 rounded-[9px] shadow-sm" style={{ "--brand-gradient": getPlatformGradient(getCategoryPlatform(item, categoryConfigs, services)) } as React.CSSProperties}
 >
   {(() => {
     const platform = getCategoryPlatform(
@@ -939,7 +1003,7 @@ return BrandIcon ? (
                 : "border-cyan-100 hover:border-cyan-200 hover:shadow-[0_10px_28px_rgba(13,148,136,.07)]"
             }`}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-sm font-black text-teal-700">
+            <span className="brand-logo-tile brand-logo-glow h-8 w-8 rounded-[10px] text-sm font-black" style={{ "--brand-gradient": getPlatformGradient(selectedService?.platform || "") } as React.CSSProperties}>
               {selectedService
                 ? (() => {
                     const BrandIcon = getPlatformIcon(
@@ -994,96 +1058,104 @@ return BrandIcon ? (
             category && (
               <div className="absolute left-0 right-0 z-[60] mt-2 overflow-hidden rounded-[22px] border border-white/80 bg-gradient-to-br from-white/90 via-cyan-50/75 to-teal-50/60 shadow-[0_18px_50px_rgba(13,148,136,0.16)] backdrop-blur-sm ring-1 ring-cyan-100/60 p-1.5 shadow-[0_20px_50px_rgba(13,148,136,0.14)]">
                 <div className="max-h-[440px] overflow-y-auto overscroll-contain py-1 [scrollbar-width:thin]">
-                  {filteredServices.map(
-                    (service) => {
-                      const active =
-                        service.id ===
-                        serviceId;
+                  {filteredServices.map((service) => {
+  const active = service.id === serviceId;
 
-                      return (
-                        <button
-                          key={service.id}
-                          type="button"
-                          onClick={() =>
-                            selectService(
-                              service.id
-                            )
-                          }
-                          className={`w-full border-b border-slate-100 px-4 py-3.5 text-left transition last:border-b-0 ${
-                            active
-                              ? "bg-teal-600 text-white"
-                              : "text-slate-700 hover:bg-cyan-50"
-                          }`}
-                        >
-                          <div className="flex min-w-0 w-full items-center gap-3">
-                            <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-black ${
-                                active
-                                  ? "bg-white/20"
-                                  : "bg-cyan-50"
-                              }`}
-                            >
-                              {(() => {
-                                const BrandIcon =
-                                  getPlatformIcon(service.platform);
+  return (
+    <button
+      key={service.id}
+      type="button"
+      onClick={() => selectService(service.id)}
+      className={`mb-2 w-full rounded-2xl border px-3 py-3 text-left transition-all duration-200 ${
+        active
+          ? "border-teal-500 bg-teal-600 text-white shadow-[0_8px_20px_rgba(13,148,136,.20)]"
+          : "border-slate-100 bg-white text-slate-700 hover:border-cyan-200 hover:bg-cyan-50"
+      }`}
+    >
+      <div className="flex min-w-0 w-full items-center gap-3">
 
-                                return BrandIcon ? (
-                                  <BrandIcon
-                                    className="h-4 w-4"
-                                    style={{
-                                      color: getPlatformColor(
-                                        service.platform
-                                      ),
-                                    }}
-                                  />
-                                ) : (
-                                  "+"
-                                );
-                              })()}
-                            </span>
+        {/* BRAND LOGO */}
+        <span
+          className={`brand-logo-tile h-8 w-8 rounded-[10px] ${
+            active ? "ring-1 ring-white/30" : ""
+          }`}
+          style={
+            {
+              "--brand-gradient": getPlatformGradient(
+                service.platform
+              ),
+            } as React.CSSProperties
+          }
+        >
+          {(() => {
+            const BrandIcon = getPlatformIcon(service.platform);
 
-                            <span className="min-w-0 flex-1">
-                              <span
-                                className={`block break-words text-[12px] font-semibold leading-5 ${
-                                  active ? "text-white" : "text-slate-700"
-                                }`}
-                              >
-                                {service.name}
-                              </span>
+            return BrandIcon ? (
+              <BrandIcon className="h-[15px] w-[15px]" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            );
+          })()}
+        </span>
 
-                              <span
-                                className={`mt-1 block text-[9px] font-medium ${
-                                  active ? "text-white/65" : "text-slate-400"
-                                }`}
-                              >
-                                #{service.id} Â· Min {service.min.toLocaleString()} Â· Max {service.max.toLocaleString()}
-                              </span>
-                            </span>
+        {/* SERVICE TEXT */}
+        <span className="min-w-0 flex-1">
 
-                            <span
-                              className={`w-[68px] max-w-[68px] shrink-0 overflow-hidden rounded-xl px-2.5 py-2 text-right ${
-                                active
-                                  ? "bg-white/15 text-white"
-                                  : "bg-cyan-50 text-teal-700"
-                              }`}
-                            >
-                              <span className="block text-[8px] font-bold uppercase tracking-wider opacity-60">
-                                Rate
-                              </span>
-                              <span className="block text-[12px] font-black">
-                                &#8377;{service.rate}
-                              </span>
-                              <span className="block text-[7px] font-bold opacity-60">
-                                / 1K
-                              </span>
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    }
-                  )}
+          <span
+            className={`block break-words text-[12px] font-semibold leading-[1.5] ${
+              active ? "text-white" : "text-slate-700"
+            }`}
+          >
+            <span
+              className={`mr-1.5 inline-flex rounded-full px-2 py-0.5 align-middle text-[8px] font-black ${
+                active
+                  ? "bg-white/20 text-white"
+                  : "bg-violet-600 text-white"
+              }`}
+            >
+              {service.id}
+            </span>
 
-                  {filteredServices.length ===
+            {service.name}
+          </span>
+
+          <span
+            className={`mt-1 block text-[9px] font-medium ${
+              active ? "text-white/70" : "text-slate-400"
+            }`}
+          >
+            · Min {service.min.toLocaleString()} · Max{" "}
+            {service.max.toLocaleString()}
+          </span>
+
+        </span>
+
+        {/* RATE */}
+        <span
+          className={`w-[68px] shrink-0 overflow-hidden rounded-xl px-2.5 py-2 text-right ${
+            active
+              ? "bg-white/15 text-white"
+              : "bg-cyan-50 text-teal-700"
+          }`}
+        >
+          <span className="block text-[8px] font-bold uppercase tracking-wider opacity-60">
+            Rate
+          </span>
+
+          <span className="block text-[12px] font-black">
+            &#8377;{service.rate}
+          </span>
+
+          <span className="block text-[7px] font-bold opacity-60">
+            / 1K
+          </span>
+        </span>
+
+      </div>
+    </button>
+  );
+})}
+{filteredServices.length ===
                     0 && (
                     <div className="px-4 py-8 text-center">
                       <p className="text-sm font-bold text-slate-600">
@@ -1232,7 +1304,7 @@ return BrandIcon ? (
         {serviceDiscount
           ? serviceDiscount.type === "PERCENTAGE"
             ? `${serviceDiscount.value}% discount applied`
-            : `₹${serviceDiscount.value.toFixed(2)} discount applied`
+            : `?${serviceDiscount.value.toFixed(2)} discount applied`
           : `${discountPercent}% discount applied`}
       </p>
     )}
@@ -1318,8 +1390,70 @@ function getPlatformColor(platform: string): string {
   return "#64748B";
 }
 
-function getPlatformIcon(platform: string): IconType | null {
+
+function getPlatformGradient(platform: string): string {
   const value = platform.toLowerCase();
+
+  if (value.includes("instagram")) {
+    return "linear-gradient(135deg, #833ab4 0%, #fd1d1d 52%, #fcb045 100%)";
+  }
+
+  if (value.includes("youtube")) {
+    return "linear-gradient(135deg, #ff0033 0%, #ff0000 55%, #cc0000 100%)";
+  }
+
+  if (value.includes("facebook")) {
+    return "linear-gradient(135deg, #1877f2 0%, #4267b2 100%)";
+  }
+
+  if (value.includes("tiktok")) {
+    return "linear-gradient(135deg, #111111 0%, #000000 100%)";
+  }
+
+  if (value.includes("telegram")) {
+    return "linear-gradient(135deg, #38bdf8 0%, #229ed9 100%)";
+  }
+
+  if (value.includes("twitter") || value === "x") {
+    return "linear-gradient(135deg, #374151 0%, #000000 100%)";
+  }
+
+  if (value.includes("spotify")) {
+    return "linear-gradient(135deg, #1ed760 0%, #15803d 100%)";
+  }
+
+  if (value.includes("reddit")) {
+    return "linear-gradient(135deg, #ff6b35 0%, #ff4500 100%)";
+  }
+
+  if (value.includes("linkedin")) {
+    return "linear-gradient(135deg, #0a66c2 0%, #004182 100%)";
+  }
+
+  if (value.includes("discord")) {
+    return "linear-gradient(135deg, #7289da 0%, #5865f2 100%)";
+  }
+
+  if (value.includes("twitch")) {
+    return "linear-gradient(135deg, #a970ff 0%, #9146ff 100%)";
+  }
+
+  if (value.includes("pinterest")) {
+    return "linear-gradient(135deg, #ff3347 0%, #e60023 100%)";
+  }
+
+  if (value.includes("snapchat")) {
+    return "linear-gradient(135deg, #fff000 0%, #ffd600 100%)";
+  }
+
+  if (value.includes("whatsapp")) {
+    return "linear-gradient(135deg, #34d399 0%, #25d366 100%)";
+  }
+
+  return "linear-gradient(135deg, #64748b 0%, #334155 100%)";
+}
+function getPlatformIcon(platform: string): IconType | null {
+  const value = platform.toLowerCase().trim();
 
   if (value.includes("instagram")) return SiInstagram;
   if (value.includes("youtube")) return SiYoutube;
@@ -1329,10 +1463,15 @@ function getPlatformIcon(platform: string): IconType | null {
   if (value.includes("twitter") || value === "x") return SiX;
   if (value.includes("spotify")) return SiSpotify;
   if (value.includes("reddit")) return SiReddit;
+  if (value.includes("linkedin")) return FaLinkedinIn;
+  if (value.includes("discord")) return SiDiscord;
+  if (value.includes("twitch")) return SiTwitch;
+  if (value.includes("pinterest")) return SiPinterest;
+  if (value.includes("snapchat")) return SiSnapchat;
+  if (value.includes("whatsapp")) return SiWhatsapp;
 
   return null;
 }
-
 function getCategoryPlatform(
   categoryName: string,
   categoryConfigs: CategoryConfig[],
@@ -1349,7 +1488,7 @@ function getCategoryPlatform(
 
   const service = services.find(
     (item) =>
-      (item.category?.trim() || "Other").toLowerCase() ===
+      (item.category?.trim() || item.platform?.trim() || "Other").toLowerCase() ===
       categoryName.toLowerCase()
   );
 
@@ -1401,43 +1540,4 @@ function getCategoryLucideIcon(icon: string): LucideIcon {
       return Sparkles;
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

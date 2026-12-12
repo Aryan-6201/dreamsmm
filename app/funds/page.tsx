@@ -1,33 +1,44 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 
 const DEFAULT_UPI_ID = "aryan251@ybl";
 const DEFAULT_QR_IMAGE = "/qr.jpeg";
 const DEFAULT_PAYMENT_NAME = "Aryan";
-const DEFAULT_PAYMENT_DESCRIPTION = "Scan the QR code using any UPI app and complete your payment. After payment, enter the exact UTR / Transaction ID below and submit your deposit request."
+const DEFAULT_PAYMENT_DESCRIPTION =
+  "Scan the QR code using any UPI app and complete your payment. After payment, enter the exact UTR / Transaction ID below and submit your deposit request.";
+
 const MIN_AMOUNT = 10;
 const PRESETS = [50, 100, 250, 500, 1000, 2000];
 
 const PAYMENT_METHODS = [
   "PhonePe [JP]",
   "Paytm / Google Pay / PhonePe",
-  "Debit / Credit Card — Visa / MasterCard / American Express [Up to 5% Bonus]",
-  "Heleket — USDT / BTC / LTC / TRX",
-  "Cryptomus — USDT / BTC / LTC / TRX",
+  "Debit / Credit Card - Visa / MasterCard / American Express [Up to 5% Bonus]",
+  "Heleket - USDT / BTC / LTC / TRX",
+  "Cryptomus - USDT / BTC / LTC / TRX",
   "EasyPaisa / JazzCash / Pakistan Bank Transfer",
-  "Bank Transfer — USA / Europe / Mexico",
-  "bKash — Bangladesh",
-  "GCash Manual — Philippines",
+  "Bank Transfer - USA / Europe / Mexico",
+  "bKash - Bangladesh",
+  "GCash Manual - Philippines",
   "EasyPaisa / JazzCash / Coin Pay",
   "Turkey Bank Havale / EFT",
-  "Payoneer — 3–5% Bonus",
+  "Payoneer - 3-5% Bonus",
 ];
 
 const FAQS = [
-  ["UTR kaha milega?", "Payment complete hone ke baad UPI app receipt mein UTR ya Transaction ID milegi."],
-  ["Balance kab add hoga?", "Admin payment verify karne ke baad balance add hoga."],
-  ["Minimum amount?", `Minimum deposit ₹${MIN_AMOUNT} hai.`],
+  [
+    "Where can I find my UTR?",
+    "After completing your payment, open the payment receipt in your UPI app. Your UTR or Transaction ID will be shown there.",
+  ],
+  [
+    "When will my balance be added?",
+    "Your deposit request is reviewed by the admin. Balance is added after the payment is verified.",
+  ],
+  [
+    "What is the minimum deposit?",
+    `The minimum deposit amount is Rs ${MIN_AMOUNT}.`,
+  ],
 ];
 
 export default function FundsPage() {
@@ -37,6 +48,7 @@ export default function FundsPage() {
     payment_name: DEFAULT_PAYMENT_NAME,
     payment_qr: DEFAULT_QR_IMAGE,
   });
+
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0]);
   const [utr, setUtr] = useState("");
@@ -59,19 +71,20 @@ export default function FundsPage() {
           setPaymentSettings(data.settings);
         }
       })
-      .catch(() => {
-        // Keep default payment settings if the API is unavailable.
-      });
+      .catch(() => {});
   }, []);
+
   const numberAmount = Number(amount);
+
   const validAmount =
     Number.isFinite(numberAmount) && numberAmount >= MIN_AMOUNT;
+
   const validUtr = utr.trim().length >= 4;
 
   const displayAmount = useMemo(() => {
-    if (!validAmount) return "₹0.00";
+    if (!validAmount) return "Rs 0.00";
 
-    return `₹${numberAmount.toLocaleString("en-IN", {
+    return `Rs ${numberAmount.toLocaleString("en-IN", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
@@ -90,13 +103,15 @@ export default function FundsPage() {
     }
   }
 
-  async function submitRequest(event: React.FormEvent<HTMLFormElement>) {
+  async function submitRequest(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     if (!validAmount) {
       setNotice({
         type: "error",
-        text: `Minimum amount ₹${MIN_AMOUNT} hai.`,
+        text: `Minimum amount Rs ${MIN_AMOUNT} hai.`,
       });
       return;
     }
@@ -135,11 +150,14 @@ export default function FundsPage() {
       }
 
       setShowSuccessAnimation(true);
-      window.setTimeout(() => setShowSuccessAnimation(false), 3200);
+
+      window.setTimeout(() => {
+        setShowSuccessAnimation(false);
+      }, 3200);
 
       setNotice({
         type: "success",
-        text: `Deposit request #${data.deposit.id} submitted. Status: ${data.deposit.status}.`,
+        text: `Deposit request #${data.deposit.id} submitted successfully.`,
       });
 
       setAmount("");
@@ -155,88 +173,139 @@ export default function FundsPage() {
   }
 
   const successOverlay = showSuccessAnimation ? (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-sm overflow-hidden rounded-3xl bg-white p-8 text-center shadow-2xl">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <span className="fund-coin fund-coin-1">₹</span>
-          <span className="fund-coin fund-coin-2">₹</span>
-          <span className="fund-coin fund-coin-3">₹</span>
-          <span className="fund-coin fund-coin-4">₹</span>
-          <span className="fund-coin fund-coin-5">₹</span>
-        </div>
-        <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 fund-success-pop">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-[32px] border border-white/10 bg-white p-8 text-center shadow-2xl">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-3xl font-black text-white">
             ✓
           </div>
         </div>
-        <p className="relative mt-5 text-xs font-black uppercase tracking-[0.2em] text-emerald-600">Payment Submitted</p>
-        <h2 className="relative mt-2 text-3xl font-black text-slate-950">₹{numberAmount.toLocaleString("en-IN")}</h2>
-        <p className="relative mt-2 text-sm font-medium text-slate-500">Your deposit request has been submitted successfully.</p>
+
+        <p className="mt-6 text-xs font-black uppercase tracking-[0.22em] text-emerald-600">
+          Payment Submitted
+        </p>
+
+        <h2 className="mt-2 text-3xl font-black text-slate-950">
+          {displayAmount}
+        </h2>
+
+        <p className="mt-3 text-sm leading-6 text-slate-500">
+          Your deposit request has been submitted successfully.
+        </p>
       </div>
     </div>
   ) : null;
 
-  return (    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 px-4 py-5 text-slate-900 sm:px-6 sm:py-8">
+  return (
+    <main className="min-h-screen bg-[#070b14] text-white">
       <style>{`
-        @keyframes fundSuccessPop {
-          0% { transform: scale(.5); opacity: 0; }
-          70% { transform: scale(1.08); opacity: 1; }
-          100% { transform: scale(1); opacity: 1; }
+        @keyframes fundFade {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
-        @keyframes fundCoinBurst {
-          0% { transform: translate(0, 20px) scale(.4) rotate(0deg); opacity: 0; }
-          20% { opacity: 1; }
-          100% { transform: translate(var(--coin-x), var(--coin-y)) scale(1) rotate(360deg); opacity: 0; }
+
+        .fund-page {
+          animation: fundFade .45s ease-out;
         }
-        .fund-success-pop {
-          animation: fundSuccessPop .55s cubic-bezier(.2,.8,.2,1) both;
+
+        @media (prefers-reduced-motion: reduce) {
+          .fund-page {
+            animation: none;
+          }
         }
-        .fund-coin {
-          position: absolute;
-          left: 50%;
-          top: 42%;
-          font-size: 24px;
-          font-weight: 900;
-          color: #10b981;
-          animation: fundCoinBurst 1.8s ease-out forwards;
-        }
-        .fund-coin-1 { --coin-x: -130px; --coin-y: -90px; animation-delay: .05s; }
-        .fund-coin-2 { --coin-x: 120px; --coin-y: -100px; animation-delay: .12s; }
-        .fund-coin-3 { --coin-x: -150px; --coin-y: 30px; animation-delay: .18s; }
-        .fund-coin-4 { --coin-x: 145px; --coin-y: 35px; animation-delay: .08s; }
-        .fund-coin-5 { --coin-x: -80px; --coin-y: 105px; animation-delay: .2s; }
       `}</style>
+
       {successOverlay}
+
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-80 w-80 rounded-full bg-teal-500/20 blur-xl" />
-        <div className="absolute -bottom-40 -right-20 h-96 w-96 rounded-full bg-cyan-500/20 blur-xl" />
+        <div className="absolute -left-40 -top-40 h-[420px] w-[420px] rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="absolute -bottom-40 -right-40 h-[420px] w-[420px] rounded-full bg-violet-500/10 blur-3xl" />
       </div>
-          <div className="mt-3 grid items-start gap-4 sm:gap-6 lg:grid-cols-[1fr_1fr]">
-            <section className="order-1 h-[325.43px] w-full max-w-[928.4px] overflow-hidden rounded-3xl border border-white/10 bg-white/95 shadow-2xl shadow-black/20 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 lg:order-1">
-              <form onSubmit={submitRequest} className="space-y-3 p-4 sm:p-5">
+
+      <div className="fund-page relative mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-6 lg:px-8 lg:py-10">
+
+        {/* HEADER */}
+        <div className="mb-3 sm:mb-7">
+          <div className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/[0.025] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:gap-3">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-gradient-to-br from-teal-500 via-cyan-500 to-[#ffd84d] text-white shadow-[0_8px_22px_rgba(13,148,136,.24)]">
+              <span className="relative z-10 text-2xl font-black tracking-tight">D</span>
+              <span className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent" />
+            </div>
+
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
+                Wallet
+              </p>
+
+              <h1 className="mt-1 text-xl font-black tracking-tight sm:text-3xl">
+                Add Funds
+              </h1>
+            </div>
+          </div>
+
+          <p className="mt-1 max-w-2xl text-xs leading-5 sm:mt-3 sm:text-sm sm:leading-6 text-slate-400">
+            Add money to your account using the available payment method.
+            Complete the payment first, then submit your UTR.
+          </p>
+        </div>
+
+        {/* MAIN GRID */}
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[1.05fr_.95fr]">
+
+          {/* LEFT - FORM */}
+          <section className="overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/10 bg-white/[0.045] shadow-2xl shadow-black/20 backdrop-blur-xl">
+
+            <div className="border-b border-white/10 px-4 py-2.5 sm:px-7 sm:py-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-black">
+                    Deposit Details
+                  </h2>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    Enter your payment information below.
+                  </p>
+                </div>
+
+                <div className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                  Secure
+                </div>
+              </div>
+            </div>
+
+            <form
+              onSubmit={submitRequest}
+              className="space-y-3 p-3 sm:space-y-5 sm:p-7"
+            >
+
+              {/* NOTICE */}
               {notice && (
                 <div
                   role="alert"
-                  className={`rounded-2xl border px-4 py-3 text-sm font-bold ${
+                  className={`rounded-2xl border px-4 py-3 text-sm font-semibold ${
                     notice.type === "success"
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border-red-200 bg-red-50 text-red-700"
+                      ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
+                      : "border-red-400/20 bg-red-400/10 text-red-300"
                   }`}
                 >
                   {notice.text}
                 </div>
               )}
 
+              {/* PAYMENT METHOD */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label htmlFor="paymentMethod" className="text-sm font-black">
-                    Method
-                  </label>
-
-                  <span className="text-[11px] font-bold text-slate-400">
-                    Select method
-                  </span>
-                </div>
+                <label
+                  htmlFor="paymentMethod"
+                  className="mb-2 block text-xs font-black uppercase tracking-wider text-slate-400"
+                >
+                  Payment Method
+                </label>
 
                 <select
                   id="paymentMethod"
@@ -245,25 +314,35 @@ export default function FundsPage() {
                     setPaymentMethod(event.target.value);
                     setNotice(null);
                   }}
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-bold text-slate-800 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                  className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.06] px-4 text-sm font-semibold text-white outline-none transition focus:border-cyan-400/50 focus:bg-white/[0.09]"
                 >
                   {PAYMENT_METHODS.map((method) => (
-                    <option key={method} value={method}>
+                    <option
+                      key={method}
+                      value={method}
+                      className="bg-slate-900 text-white"
+                    >
                       {method}
                     </option>
                   ))}
                 </select>
               </div>
 
+              {/* UTR */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label htmlFor="utr" className="text-sm font-black">
-                    UPI Transaction Number/UTR
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="utr"
+                    className="text-xs font-black uppercase tracking-wider text-slate-400"
+                  >
+                    UTR / Transaction ID
                   </label>
 
                   <span
-                    className={`text-[11px] font-bold ${
-                      validUtr ? "text-emerald-600" : "text-slate-400"
+                    className={`text-[10px] font-bold ${
+                      validUtr
+                        ? "text-emerald-400"
+                        : "text-slate-500"
                     }`}
                   >
                     {validUtr ? "Ready ✓" : "Required"}
@@ -281,29 +360,33 @@ export default function FundsPage() {
                   placeholder="Enter UTR or transaction reference"
                   autoComplete="off"
                   required
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-bold outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                  className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.06] px-4 text-sm font-semibold text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-400/50 focus:bg-white/[0.09]"
                 />
 
-                <p className="mt-1 text-xs font-medium text-slate-400">
-                  Payment receipt se exact UTR copy karein.
+                <p className="mt-2 text-xs text-slate-500">
+                  Copy the exact UTR from your payment receipt.
                 </p>
               </div>
 
+              {/* AMOUNT */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label htmlFor="amount" className="text-sm font-black">
+                <div className="mb-2 flex items-center justify-between">
+                  <label
+                    htmlFor="amount"
+                    className="text-xs font-black uppercase tracking-wider text-slate-400"
+                  >
                     Amount
                   </label>
 
-                  <span className="text-[11px] font-bold text-slate-400">
-                    Min. ₹{MIN_AMOUNT}
+                  <span className="text-[10px] font-bold text-slate-500">
+                    Minimum Rs {MIN_AMOUNT}
                   </span>
                 </div>
 
-                <div className="mt-1 flex gap-2">
+                <div className="flex gap-3">
                   <div className="relative flex-1">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-black text-teal-600">
-                      ₹
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-black text-cyan-400">
+                      Rs
                     </span>
 
                     <input
@@ -318,20 +401,21 @@ export default function FundsPage() {
                       }}
                       placeholder="0.00"
                       required
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-lg font-black outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+                      className="h-12 w-full rounded-2xl border border-white/10 bg-white/[0.06] pl-12 pr-4 text-lg font-black text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-400/50 focus:bg-white/[0.09]"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={!validAmount || !validUtr || loading}
-                    className="h-10 shrink-0 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 px-7 text-sm font-black text-white shadow-md shadow-teal-200 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="h-12 min-w-[100px] rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 text-sm font-black text-white shadow-lg shadow-cyan-500/20 transition hover:-translate-y-0.5 hover:shadow-cyan-500/30 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {loading ? "..." : "Pay"}
+                    {loading ? "Sending..." : "Submit"}
                   </button>
                 </div>
 
-                <div className="mt-1 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {/* PRESETS */}
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
                   {PRESETS.map((preset) => (
                     <button
                       key={preset}
@@ -340,10 +424,10 @@ export default function FundsPage() {
                         setAmount(String(preset));
                         setNotice(null);
                       }}
-                      className={`rounded-lg border py-2 text-xs font-black transition ${
+                      className={`rounded-xl border py-2.5 text-xs font-black transition ${
                         numberAmount === preset
-                          ? "border-teal-600 bg-teal-600 text-white"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700"
+                          ? "border-cyan-400/40 bg-cyan-400/15 text-cyan-300"
+                          : "border-white/10 bg-white/[0.035] text-slate-400 hover:border-cyan-400/30 hover:text-cyan-300"
                       }`}
                     >
                       {preset}
@@ -351,66 +435,149 @@ export default function FundsPage() {
                   ))}
                 </div>
               </div>
+
+              {/* INFO */}
+              <div className="rounded-2xl border border-cyan-400/10 bg-cyan-400/[0.04] p-4">
+                <div className="flex gap-3">
+                  <div className="mt-0.5 text-cyan-400">
+                    i
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-bold text-slate-300">
+                      Important
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                      Make sure the amount and UTR match your payment
+                      receipt. Incorrect details may delay verification.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </form>
           </section>
 
-          <aside className="order-2 rounded-3xl border border-white/10 bg-white/95 p-4 shadow-2xl shadow-black/20 backdrop-blur-sm transition duration-300 lg:order-1 lg:sticky lg:top-5 lg:p-5">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-              <img
-                src={paymentSettings.payment_qr}
-                alt="UPI payment QR code"
-                className="mx-auto block h-auto w-full max-w-[300px] rounded-xl bg-white object-contain shadow-lg sm:max-w-[320px]"
-              />
+          {/* RIGHT - PAYMENT */}
+          <aside className="overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/10 bg-white/[0.045] shadow-2xl shadow-black/20 backdrop-blur-xl lg:sticky lg:top-6 lg:self-start">
+
+            <div className="border-b border-white/10 px-4 py-2.5 sm:px-7 sm:py-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-400">
+                    Pay securely
+                  </p>
+
+                  <h2 className="mt-1 text-lg font-black">
+                    Scan & Pay
+                  </h2>
+                </div>
+
+                <div className="rounded-xl bg-white p-2">
+                  <img
+                    src={paymentSettings.payment_qr}
+                    alt="UPI payment QR code"
+                    className="h-20 w-20 object-contain"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 sm:px-5 sm:py-4">
-              <p className="whitespace-pre-line text-sm font-semibold leading-6 text-slate-600">
-                {paymentSettings.payment_description}
-              </p>
-            </div>
+            <div className="p-3 sm:p-7">
 
-            <div className="mt-3 rounded-2xl bg-teal-50 p-2.5 sm:p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-teal-500">
-                UPI ID
-              </p>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-black text-teal-950">
-                  {paymentSettings.payment_upi_id}
+              {/* QR */}
+              <div className="flex justify-center rounded-2xl border border-white/10 bg-white p-2.5 sm:rounded-3xl sm:p-5">
+                <img
+                  src={paymentSettings.payment_qr}
+                  alt="UPI payment QR code"
+                  className="h-auto w-full max-w-[175px] sm:max-w-[300px] rounded-2xl object-contain"
+                />
+              </div>
+
+              {/* UPI */}
+              <div className="mt-2.5 rounded-2xl border border-cyan-400/10 bg-cyan-400/[0.05] p-4">
+                <p className="text-[10px] font-black uppercase tracking-wider text-cyan-400">
+                  UPI ID
                 </p>
-                <button
-                  type="button"
-                  onClick={copyUpi}
-                  className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-black text-teal-700 shadow-sm ring-1 ring-teal-100"
-                >
-                  {copied ? "Copied ✓" : "Copy"}
-                </button>
+
+                <div className="mt-2 flex items-center gap-3">
+                  <p className="min-w-0 flex-1 truncate text-sm font-black text-white">
+                    {paymentSettings.payment_upi_id}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={copyUpi}
+                    className="shrink-0 rounded-xl bg-cyan-400/10 px-3 py-2 text-xs font-black text-cyan-300 transition hover:bg-cyan-400/20"
+                  >
+                    {copied ? "Copied ✓" : "Copy"}
+                  </button>
+                </div>
+              </div>
+
+              {/* DESCRIPTION */}
+              <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <p className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  Instructions
+                </p>
+
+                <p className="mt-2 whitespace-pre-line text-xs leading-6 text-slate-400">
+                  {paymentSettings.payment_description}
+                </p>
+              </div>
+
+              {/* STEPS */}
+              <div className="mt-2.5 grid grid-cols-2 gap-2 sm:mt-5 sm:block sm:space-y-3">
+                {[
+                  ["01", "Scan the QR code"],
+                  ["02", "Complete the payment"],
+                  ["03", "Copy your UTR"],
+                  ["04", "Submit the form"],
+                ].map(([number, text]) => (
+                  <div
+                    key={number}
+                    className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/[0.025] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:gap-3"
+                  >
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-[10px] font-black text-cyan-400">
+                      {number}
+                    </div>
+
+                    <p className="text-xs font-semibold text-slate-400">
+                      {text}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </aside>
         </div>
 
-        <section className="mt-6 rounded-3xl border border-white/10 bg-white/95 p-5 shadow-2xl shadow-black/20 backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-4">
+        {/* FAQ */}
+        <section className="mt-3 rounded-2xl border border-white/10 bg-white/[0.045] p-3 shadow-2xl shadow-black/10 backdrop-blur-xl sm:mt-6 sm:rounded-[28px] sm:p-7">
+          <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[.16em] text-teal-600">
-                Help
+              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-cyan-400">
+                Help Center
               </p>
-              <h2 className="mt-1 text-xl font-black">Common questions</h2>
+
+              <h2 className="mt-1 text-xl font-black">
+                Common Questions
+              </h2>
             </div>
 
-            <span className="text-xs font-medium text-slate-400">
-              Tap to open
+            <span className="hidden text-xs text-slate-600 sm:block">
+              Tap a question to expand
             </span>
           </div>
 
-          <div className="mt-4 grid gap-2 md:grid-cols-3">
+          <div className="mt-3 grid gap-2 sm:mt-5 sm:gap-3 md:grid-cols-3">
             {FAQS.map(([question, answer], index) => (
               <div
                 key={question}
-                className={`overflow-hidden rounded-2xl border ${
+                className={`overflow-hidden rounded-2xl border transition ${
                   openFaq === index
-                    ? "border-teal-200 bg-teal-50"
-                    : "border-slate-200"
+                    ? "border-cyan-400/20 bg-cyan-400/[0.05]"
+                    : "border-white/10 bg-white/[0.02]"
                 }`}
               >
                 <button
@@ -418,12 +585,14 @@ export default function FundsPage() {
                   onClick={() =>
                     setOpenFaq(openFaq === index ? null : index)
                   }
-                  className="flex w-full items-center justify-between gap-3 p-4 text-left text-xs font-black"
+                  className="flex w-full items-center justify-between gap-3 p-3 text-left sm:p-4"
                 >
-                  <span>{question}</span>
+                  <span className="text-xs font-black text-slate-300">
+                    {question}
+                  </span>
 
                   <span
-                    className={`text-lg text-teal-600 transition ${
+                    className={`text-lg font-light text-cyan-400 transition ${
                       openFaq === index ? "rotate-45" : ""
                     }`}
                   >
@@ -432,7 +601,7 @@ export default function FundsPage() {
                 </button>
 
                 {openFaq === index && (
-                  <p className="border-t border-teal-100 px-4 pb-4 pt-3 text-xs font-medium leading-5 text-slate-600">
+                  <p className="border-t border-white/10 px-3 pb-3 pt-2.5 text-xs leading-5 sm:px-4 sm:pb-4 sm:pt-3 text-slate-500">
                     {answer}
                   </p>
                 )}
@@ -441,27 +610,10 @@ export default function FundsPage() {
           </div>
         </section>
 
-<style>{`
-@keyframes premiumFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-main { animation: premiumFade .45s ease-out; }
-@media (prefers-reduced-motion: reduce) { main { animation: none; } }
-`}</style>
+        <p className="mt-6 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-slate-700">
+          Secure payment • Manual verification
+        </p>
+      </div>
     </main>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
