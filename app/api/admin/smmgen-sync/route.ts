@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
+import { getUsdInrRate } from "@/lib/providers/usd-inr";
 import { prisma } from "@/lib/prisma";
 import { getSmmGenServices } from "@/lib/providers/smmgen";
 
@@ -87,6 +88,8 @@ export async function GET(request: Request) {
           continue;
         }
 
+        const usdInrRate = await getUsdInrRate();
+
         const usdRate = Number(provider.rate);
 
         if (!Number.isFinite(usdRate) || usdRate < 0) {
@@ -105,9 +108,7 @@ export async function GET(request: Request) {
           continue;
         }
 
-        const providerRate = Number(
-          (usdRate * 95.426).toFixed(4)
-        );
+        const providerRate = Number((usdRate * usdInrRate).toFixed(4));
 
         const markup = Number(service.markupPercent ?? 0);
 

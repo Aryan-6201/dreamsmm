@@ -1,4 +1,5 @@
 ﻿import { NextResponse } from "next/server";
+import { getUsdInrRate } from "@/lib/providers/usd-inr";
 import { cookies } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
@@ -82,7 +83,9 @@ export async function POST(request: Request) {
 
     // SMMGen rate is USD per 1k.
     // Convert it to INR once.
-    const providerRateUsd = Number(provider.rate);
+    const usdInrRate = await getUsdInrRate();
+
+        const providerRateUsd = Number(provider.rate);
 
     if (!Number.isFinite(providerRateUsd) || providerRateUsd < 0) {
       return NextResponse.json(
@@ -91,9 +94,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const providerRate = Number(
-      (providerRateUsd * 95.426).toFixed(4)
-    );
+    const providerRate = Number((providerRateUsd * usdInrRate).toFixed(4));
 
     if (!Number.isFinite(providerRate) || providerRate < 0) {
       return NextResponse.json(
@@ -224,6 +225,7 @@ const created = await prisma.service.create({
     );
   }
 }
+
 
 
 
